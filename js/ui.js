@@ -669,7 +669,7 @@
       .attr({ 'data-team': 'prepare', title: 'Prepare the whole team (*): repair items and attachments to 100%, ' +
         'restore Health to Max Health and Energy / Max Energy to 100, reload guns with 255 rounds of ammo type 8 (knife), ' +
         'apply Full Dress with weightless helmet, vest and leggings, ' +
-        'refill or add Medical Kit and Camouflage Kit at 100% in a free slot that fits' })
+        'refill or add First Aid Kit (weightless) and Camouflage Kit at 100% in a free slot that fits' })
       .css({ gridRow: '7', gridColumn: '4' })
       .on('click', function () { if (self.onTeamAction) { self.onTeamAction(); } });
     $slots.append(this.$teamButtons);
@@ -1048,7 +1048,7 @@
       .attr('title', info.item ? info.item.longName : '');
     this.$status.text(info.status + '%');
     this.$ammo.text(info.ammo ? info.ammo.name + ', ' + info.ammo.shots + ' rounds (' + info.ammo.calibre +
-      ', ' + info.ammo.type + ')' : '—');
+      ', ' + info.ammo.type + ')' : '-');
     this.$attachments.text(info.attachments.length ? info.attachments.join(', ') : 'none');
 
     var opts = this.inv.options(index);
@@ -1378,9 +1378,9 @@
     $('[data-cmd="save"], [data-cmd="saveAs"], [data-cmd="close"]').prop('disabled', !hasGame);
     var info = '';
     if (hasGame) {
-      info = this.fileName + (this.modified ? ' (modified)' : '') + ' — ' +
+      info = this.fileName + (this.modified ? ' (modified)' : '') + ' - ' +
         this.game.formatLabel + ' save, version ' + this.game.version;
-      if (!canOverwrite) { info += ' — Save downloads a copy'; }
+      if (!canOverwrite) { info += ' - Save downloads a copy'; }
     }
     $('#status-file').text(info);
   };

@@ -534,8 +534,17 @@ function testPrepareAll(f, bytes) {
         gun.getInt('Ammo ID') === (i === 0 ? J.exemplar(0x14).defaultAmmoId : 0x5F) &&
         J.FULL_DRESS.every((piece) => soldier.items[piece.slot].getInt('Item ID') === piece.id &&
           soldier.items[piece.slot].getInt('Item 1 %') === 100) &&
-        [0xCA, 0xCD].every((id) => soldier.items.filter((it) => it.getInt('Item ID') === id).length === 1 &&
+        [0xC9, 0xCD].every((id) => soldier.items.filter((it) => it.getInt('Item ID') === id).length === 1 &&
           soldier.items.find((it) => it.getInt('Item ID') === id).getInt('Item 1 %') === 100);
+    }));
+  check(f + ': Prepare all puts a weightless First Aid Kit in the last small pocket and adds no Medical Kit',
+    team.every((m) => {
+      const items = back.mercs.find((b) => b.slot === m.slot).items;
+      const aid = items[J.Mercenary.BACKPACK_4_2];
+      const camo = items[J.Mercenary.BACKPACK_3_2];
+      return aid.getInt('Item ID') === 0xC9 && aid.getInt('Weight') === 0 &&
+        camo.getInt('Item ID') === 0xCD && camo.getInt('Weight') === J.objectWeight(camo) &&
+        items.every((it) => it.getInt('Item ID') !== 0xCA);
     }));
   check(f + ': Prepare all saves weightless equipped armour but preserves spare armour, head gear and gun weights',
     team.every((m) => {
@@ -571,6 +580,24 @@ function testPrepareAll(f, bytes) {
     rested.changed && rested.energized && !rested.healed && rested.repaired === 0 && rested.reloaded === 0 &&
     merc.data.every((b, i) => i === merc.field('Energy').offset || i === merc.field('Max Energy').offset || b === beforeEnergy[i]) &&
     merc.getInt('Energy') === 100 && merc.getInt('Max Energy') === 100);
+  const medical = merc.items[J.Mercenary.BACKPACK_4_3];
+  medical.data.fill(0);
+  medical.setInt('Item ID', 0xCA);
+  medical.setInt('Quantity', 1);
+  medical.setInt('Item 1 %', 55);
+  medical.setInt('Weight', J.objectWeight(medical));
+  const firstAid = merc.items[J.Mercenary.BACKPACK_4_2];
+  firstAid.setInt('Quantity', 2);
+  firstAid.data[4] = 30;
+  firstAid.data[5] = 40;
+  firstAid.setInt('Weight', J.objectWeight(firstAid));
+  const kits = merc.prepareAll(profiles[0]);
+  check(f + ': Prepare all keeps a Medical Kit and refills a First Aid Kit stack in place, storing it weightless',
+    kits.changed && !kits.missingKits.length && firstAid.getInt('Weight') === 0 &&
+    firstAid.getInt('Quantity') === 2 && firstAid.data[4] === 100 && firstAid.data[5] === 100 &&
+    merc.items.filter((it) => it.getInt('Item ID') === 0xC9).length === 1 &&
+    medical.getInt('Item ID') === 0xCA && medical.getInt('Item 1 %') === 100 &&
+    medical.getInt('Weight') === J.objectWeight(medical));
 }
 
 /** JA2 1.0x: quick items survive save + reload with their expected object data. */

@@ -718,6 +718,9 @@
     return reloaded;
   };
 
+  var FIRST_AID_KIT = 0xC9;
+  var CAMOUFLAGE_KIT = 0xCD;
+
   /** Repairs, reloads, dresses and supplies a merc, restoring Health and Energy. */
   Mercenary.prototype.prepareAll = function (actor) {
     var before = new Uint8Array(this.data);
@@ -736,9 +739,13 @@
     [Mercenary.HELMET, Mercenary.BODY_ARMOR, Mercenary.LEG_ARMOR].forEach(function (slot) {
       this.items[slot].setInt('Weight', 0);
     }, this);
-    [0xCA, 0xCD].forEach(function (id) {
+    [FIRST_AID_KIT, CAMOUFLAGE_KIT].forEach(function (id) {
       if (!this.supplyKit(id)) { result.missingKits.push(id); }
     }, this);
+    // Like the equipped armour, every First Aid Kit is stored weightless.
+    this.items.forEach(function (item) {
+      if (item.getInt('Item ID') === FIRST_AID_KIT) { item.setInt('Weight', 0); }
+    });
     for (var i = 0; i < this.data.length; ++i) {
       if (this.data[i] !== before[i]) { result.changed = true; break; }
     }

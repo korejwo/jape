@@ -485,8 +485,8 @@ async function main() {
 
   // Shadow has worn kits, Steroid has free pockets, Qt has no room.
   await ev(`(() => { const g = JAPE.app.game;
-    JAPE.app.team().forEach(m => m.items.forEach(it => { if ([0xCA, 0xCD].includes(it.getInt('Item ID'))) it.data.fill(0); }));
-    [[10, 0xCA, 18], [18, 0xCD, 1]].forEach(([slot, id, weight]) => {
+    JAPE.app.team().forEach(m => m.items.forEach(it => { if ([0xC9, 0xCD].includes(it.getInt('Item ID'))) it.data.fill(0); }));
+    [[18, 0xC9, 5], [17, 0xCD, 1]].forEach(([slot, id, weight]) => {
       const kit = g.getMercByNick('Shadow').items[slot]; kit.data.fill(0);
       kit.setInt('Item ID', id); kit.setInt('Quantity', 1); kit.setInt('Item 1 %', 37); kit.setInt('Weight', weight);
       g.getMercByNick('Steroid').items[slot].data.fill(0);
@@ -498,17 +498,17 @@ async function main() {
   await click('.btn.team[data-team=prepare]');
   const kitWarning = await ev(`$('.dialog-text').text()`);
   check('Prepare all reports the merc and both kits that do not fit',
-    kitWarning.includes('Qt: Medical Kit, Camouflage Kit') && !/Shadow|Steroid/.test(kitWarning), kitWarning);
+    kitWarning.includes('Qt: First Aid Kit, Camouflage Kit') && !/Shadow|Steroid/.test(kitWarning), kitWarning);
   await shot('16-no-kit-slot');
   await click('.dialog-buttons .btn');
   const dressedTeam = await ev(`['Qt', 'Shadow', 'Steroid'].map(n => JAPE.app.game.getMercByNick(n).items.slice(0, 5).map(it => it.getInt('Item ID')).join())`);
   check('Prepare all dresses every team member', dressedTeam.every((v) => v === '182,169,175,211,210'), dressedTeam);
   const kits = await ev(`['Shadow', 'Steroid'].map(n => JAPE.app.game.getMercByNick(n).items
     .map((it, i) => [i, it.getInt('Item ID'), it.getInt('Quantity'), it.getInt('Item 1 %'), it.getInt('Weight')])
-    .filter(it => [0xCA, 0xCD].includes(it[1])))`);
-  check('Prepare all refills Shadow\'s kits and creates Steroid\'s in matching pockets',
-    JSON.stringify(kits) === JSON.stringify([[[10, 0xCA, 1, 100, 18], [18, 0xCD, 1, 100, 1]],
-      [[10, 0xCA, 1, 100, 18], [18, 0xCD, 1, 100, 1]]]), kits);
+    .filter(it => [0xC9, 0xCA, 0xCD].includes(it[1])))`);
+  check('Prepare all refills Shadow\'s kits and creates Steroid\'s in matching pockets, First Aid Kits weightless',
+    JSON.stringify(kits) === JSON.stringify([[[17, 0xCD, 1, 100, 1], [18, 0xC9, 1, 100, 0]],
+      [[17, 0xCD, 1, 100, 1], [18, 0xC9, 1, 100, 0]]]), kits);
   check('Prepare all never overwrites a full inventory', await ev(`JAPE.app.game.getMercByNick('Qt').items.slice(5)
     .every((it, i) => Array.from(it.data).join() === window.__qtBeforeKits[i])`));
   check('Prepare all marks changes even when one kit cannot be added', await ev('JAPE.app.modified'));
@@ -516,21 +516,23 @@ async function main() {
   await click('.btn.team[data-team=prepare]');
   const partialWarning = await ev(`$('.dialog-text').text()`);
   check('Prepare all reports only the kit that still does not fit',
-    partialWarning.includes('Qt: Medical Kit') && !/Camouflage Kit|Shadow|Steroid/.test(partialWarning), partialWarning);
-  check('Camouflage Kit is supplied even when Medical Kit does not fit',
-    await ev(`JAPE.app.game.getMercByNick('Qt').items[18].getInt('Item ID') === 0xCD &&
-      JAPE.app.game.getMercByNick('Qt').items[18].getInt('Item 1 %') === 100`));
+    partialWarning.includes('Qt: Camouflage Kit') && !/First Aid Kit|Shadow|Steroid/.test(partialWarning), partialWarning);
+  check('First Aid Kit is supplied weightless even when Camouflage Kit does not fit',
+    await ev(`JAPE.app.game.getMercByNick('Qt').items[18].getInt('Item ID') === 0xC9 &&
+      JAPE.app.game.getMercByNick('Qt').items[18].getInt('Item 1 %') === 100 &&
+      JAPE.app.game.getMercByNick('Qt').items[18].getInt('Weight') === 0`));
   await click('.dialog-buttons .btn');
-  await ev(`(() => { const g = JAPE.app.game; g.getMercByNick('Qt').items[10].data.fill(0);
-    ['Shadow', 'Steroid'].forEach(n => [10, 18].forEach(s => g.getMercByNick(n).items[s].setInt('Item 1 %', 23))); })()`);
+  await ev(`(() => { const g = JAPE.app.game; g.getMercByNick('Qt').items[17].data.fill(0);
+    ['Shadow', 'Steroid'].forEach(n => [17, 18].forEach(s => g.getMercByNick(n).items[s].setInt('Item 1 %', 23)));
+    g.getMercByNick('Shadow').items[18].setInt('Weight', 5); })()`);
   await click('.btn.team[data-team=prepare]');
-  check('Prepare all succeeds without a warning after freeing a big pocket', (await ev(`$('.dialog').length`)) === 0);
+  check('Prepare all succeeds without a warning after freeing a small pocket', (await ev(`$('.dialog').length`)) === 0);
   const kitsBack = await ev(`(() => { const g = JAPE.SaveGame.load(JAPE.app.game.save(), 'x');
-    return ['Qt', 'Shadow', 'Steroid'].map(n => g.getMercByNick(n).items.filter(it => [0xCA, 0xCD].includes(it.getInt('Item ID')))
+    return ['Qt', 'Shadow', 'Steroid'].map(n => g.getMercByNick(n).items.filter(it => [0xC9, 0xCA, 0xCD].includes(it.getInt('Item ID')))
       .map(it => [it.getInt('Item ID'), it.getInt('Quantity'), it.getInt('Item 1 %'), it.getInt('Weight')])); })()`);
-  check('Both kits for the whole team stay at 100%, without duplicates, after save + reload',
-    JSON.stringify(kitsBack) === JSON.stringify([[[0xCA, 1, 100, 18], [0xCD, 1, 100, 1]],
-      [[0xCA, 1, 100, 18], [0xCD, 1, 100, 1]], [[0xCA, 1, 100, 18], [0xCD, 1, 100, 1]]]), kitsBack);
+  check('Both kits for the whole team stay at 100%, without duplicates, First Aid Kits weightless, after save + reload',
+    JSON.stringify(kitsBack) === JSON.stringify([[[0xCD, 1, 100, 1], [0xC9, 1, 100, 0]],
+      [[0xCD, 1, 100, 1], [0xC9, 1, 100, 0]], [[0xCD, 1, 100, 1], [0xC9, 1, 100, 0]]]), kitsBack);
   const teamBack = await ev(`(() => { const g = JAPE.SaveGame.load(JAPE.app.game.save(), 'x');
     return [g.getMercByNick('Shadow').items[1].get('Item ID'), g.getMercByNick('Shadow').items[5].getInt('Item 1 %'), g.getMercByNick('Qt').items[5].data[6], g.getMercByNick('Qt').items[11].getInt('Money Value')]; })()`);
   check('team actions and money survive save + reload', JSON.stringify(teamBack) === JSON.stringify(['Coated Spectra Vest', 100, 255, 100000]), teamBack);
@@ -562,12 +564,13 @@ async function main() {
   check('Prepare all marks a weight-only change and restores the original merc data',
     afterArmourReset.modified && afterArmourReset.weight === '0' && armourResetDiff.length === 0,
     { modified: afterArmourReset.modified, weight: afterArmourReset.weight, diff: armourResetDiff });
-  await click('.slots .btn[title="Backpack 4-3: Medical Kit"]');
-  check('Medical Kit appears in the selected merc\'s inventory details',
-    (await ev(`$('.detail select[aria-label="Item ID"] option:selected').text()`)) === 'Medical Kit' &&
-    (await ev(`$('.detail input[aria-label="Item 1 %"]').val()`)) === '100');
-  await shot('17-medical-kit');
-  await click('.slots .btn[title="Backpack 4-2: Camouflage Kit"]');
+  await click('.slots .btn[title="Backpack 4-2: First Aid Kit"]');
+  check('First Aid Kit appears weightless at 100% in the selected merc\'s inventory details',
+    (await ev(`$('.detail select[aria-label="Item ID"] option:selected').text()`)) === 'First Aid Kit' &&
+    (await ev(`$('.detail input[aria-label="Item 1 %"]').val()`)) === '100' &&
+    (await ev(`$('.detail input[aria-label="Weight"]').val()`)) === '0');
+  await shot('17-first-aid-kit');
+  await click('.slots .btn[title="Backpack 3-2: Camouflage Kit"]');
   check('Camouflage Kit appears at 100% in a small pocket',
     (await ev(`$('.detail select[aria-label="Item ID"] option:selected').text()`)) === 'Camouflage Kit' &&
     (await ev(`$('.detail input[aria-label="Item 1 %"]').val()`)) === '100' &&

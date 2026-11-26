@@ -1,7 +1,7 @@
-# JAPE – JavaScript port
+# JAPE - JavaScript port
 
 Jagged Alliance 2 save game editor, ported from JAPE 0.41 (Java, Douglas Greiman,
-GPL – see `LICENSE`) to plain HTML + JavaScript + jQuery 4.0.0. No build step.
+GPL - see `LICENSE`) to plain HTML + JavaScript + jQuery 4.0.0. No build step.
 
 ## Running
 
@@ -20,7 +20,7 @@ Supported saves:
 
 | Game | Save version | What can be edited |
 |---|---|---|
-| JA2 Classic / 1.0x | 95–99 | stats and inventory, Classic item catalog |
+| JA2 Classic / 1.0x | 95-99 | stats and inventory, Classic item catalog |
 | JA2 Wildfire **6.04**, `Build 25.10.05` | 99 | stats and inventory, Wildfire item catalog |
 | JA2 1.13, 2008 builds | 103 | stats |
 | JA2 1.13 release **v5** ([1dot13/source](https://github.com/1dot13/source) tag `v5`) | 185 | stats, traits, records, replacing items |
@@ -47,7 +47,7 @@ The separate `JA2Classic\ja2.exe` embeds `Build 99.09.22`; it is not the same ga
 
 The save version alone cannot identify the item set: both Classic and Wildfire
 can write version 99. The editor selects the Wildfire catalog **only** for
-version 99 with the exact header build `Build 25.10.05`. Other 95–99 saves keep
+version 99 with the exact header build `Build 25.10.05`. Other 95-99 saves keep
 the Classic catalog; version 185 keeps its separate 1.13 v5 catalog. Unknown
 Wildfire builds and mods with changed items are not covered by this detection.
 
@@ -59,7 +59,7 @@ Wildfire builds and mods with changed items are not covered by this detection.
   Wildfire. Wildfire also remaps magazines, silencers and the red dot sight.
   Names, item categories, ammunition filters and defaults use the save's
   catalog, including after switching between games in the same browser tab.
-- Wildfire V-94 takes the 12.7mm magazines `0x6F`–`0x71`, not Classic
+- Wildfire V-94 takes the 12.7mm magazines `0x6F`-`0x71`, not Classic
   minirockets. VSS and AS VAL take 9x39mm magazines. Calibres, magazine
   capacities and ammo types come from the executable, not guesses based on
   names. Some AP-labelled Wildfire magazines use ammo type 3 (super AP), and
@@ -108,13 +108,13 @@ python ..\tools\gen_items_wildfire.py F:\SteamLibrary\steamapps\common\ja2_wildf
   checksums, because the sections before them vary in size.
 - Team members (`*`): soldiers of OUR_TEAM that are not vehicles, linked to
   their profile by profile number.
-- Skill1–Skill3 are the first three trait slots, named after the trait system
+- Skill1-Skill3 are the first three trait slots, named after the trait system
   stored in the save (new or old 1.13 traits).
 - Kills / Assists / Shots Fired / Shots Hit / Battles / Times Wounded map to the
   1.13 records 1.13 itself converts the classic values into: regular-army kills,
   merc assists, shots fired, shots hit, tactical battles, times wounded by shots.
 - Inventory: the panel on the right lists the soldier's items; an item can be
-  replaced with another of the same kind – gun with gun, melee weapon with the
+  replaced with another of the same kind - gun with gun, melee weapon with the
   same melee type, armour with armour of the same class (helmet, vest,
   leggings, plate). LBE gear, ammo, grenades, kits and other items cannot be
   replaced. Item data (names, classes, calibres, factory attachments) is built
@@ -142,7 +142,7 @@ python ..\tools\gen_items_wildfire.py F:\SteamLibrary\steamapps\common\ja2_wildf
 
 ## Differences from the Java original
 
-- Only characters on the player's team (soldier slots 0–19, marked `*`) can be
+- Only characters on the player's team (soldier slots 0-19, marked `*`) can be
   edited. Other profiles, and NPCs present in the sector, are shown read-only.
 - Helmet / Body armor / Leg armor slots (top right) and the two head gear slots
   (top left) only offer items of the matching category.
@@ -165,10 +165,10 @@ python ..\tools\gen_items_wildfire.py F:\SteamLibrary\steamapps\common\ja2_wildf
   table had them wrong): 4.7mm and Minirockets AP are super AP (3), the regular
   12 Gauge magazine is regular (0), and the HP minirockets are really HE (9) and
   are named "Minirockets, HE".
-- Number boxes accept digits only, clamped to the field: 0–127 for values the
-  game stores as signed bytes (stats, energy, morale, item status – the original
-  allowed up to 255, which the game reads as negative), 0–255 or 0–65535
-  otherwise, 0–4,294,967,295 for Money Value. Name/Nickname are limited to 30/10 characters and stored as real UTF-16.
+- Number boxes accept digits only, clamped to the field: 0-127 for values the
+  game stores as signed bytes (stats, energy, morale, item status - the original
+  allowed up to 255, which the game reads as negative), 0-255 or 0-65535
+  otherwise, 0-4,294,967,295 for Money Value. Name/Nickname are limited to 30/10 characters and stored as real UTF-16.
 - The character list follows Nickname edits; option lists use item ids, so
   duplicate names (Key, Syringe, Bloodcat Claws) are stored correctly.
 - Item editing is disabled, with a note, for 1.13 saves (as in the original,
@@ -218,11 +218,13 @@ python ..\tools\gen_items_wildfire.py F:\SteamLibrary\steamapps\common\ja2_wildf
   pockets and other items keep their existing weight rules. This changes the
   stored object weights, not the game's item tables. The game uses one plate
   at a time and removes it when destroyed, so the next takes over.
-  Prepare all also supplies a Medical Kit and a Camouflage Kit at 100%: existing
+  Prepare all also supplies a First Aid Kit and a Camouflage Kit at 100%: existing
   kits are refilled without adding duplicates; otherwise a new kit is put in
   the first empty pocket that fits, searching from the last one, or an
-  unblocked left hand. Medical Kits require big pockets; Camouflage Kits also
-  fit small pockets. If no suitable slot is free, a message lists the mercs
+  unblocked left hand. Both kits fit small pockets. Every First Aid Kit in the
+  inventory, new or refilled, **stores weight 0**, like the equipped armour.
+  Medical Kits already in the inventory are kept and repaired like any other
+  item, but no new one is added. If no suitable slot is free, a message lists the mercs
   and the kits they could not receive; other inventory items are not overwritten.
   The selected merc's stats and inventory are refreshed; an already prepared
   team does not mark the save modified again.
@@ -285,14 +287,14 @@ but has not been run against a real save of that version.
 
 ## Files
 
-- `js/codetables.js`, `js/items.js` – data tables generated from `JapeConst.java`
+- `js/codetables.js`, `js/items.js` - data tables generated from `JapeConst.java`
   and `ItemExemplar.java`
-- `js/weights.js` – JA2 1.12 item weights (generated from the JA2 Stracciatella data)
-- `js/items_wildfire604.js` – verified Wildfire 6.04 items, ammunition and weights (generated)
-- `js/alg.js` – save cipher and checksums
-- `js/fields.js`, `js/model.js` – field types, Actor / Mercenary / Item structures
-- `js/savegame.js` – reading and writing the save file
-- `js/savegame113.js` – JA2 1.13 v5 saves (version 185)
-- `js/items113_v5.js` – JA2 1.13 v5 item data (generated, see above)
-- `js/items113.js` – 1.13 item rules: replacement options, building new objects
-- `js/ui.js` – the interface (jQuery)
+- `js/weights.js` - JA2 1.12 item weights (generated from the JA2 Stracciatella data)
+- `js/items_wildfire604.js` - verified Wildfire 6.04 items, ammunition and weights (generated)
+- `js/alg.js` - save cipher and checksums
+- `js/fields.js`, `js/model.js` - field types, Actor / Mercenary / Item structures
+- `js/savegame.js` - reading and writing the save file
+- `js/savegame113.js` - JA2 1.13 v5 saves (version 185)
+- `js/items113_v5.js` - JA2 1.13 v5 item data (generated, see above)
+- `js/items113.js` - 1.13 item rules: replacement options, building new objects
+- `js/ui.js` - the interface (jQuery)
